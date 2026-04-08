@@ -7,9 +7,20 @@
 
 class AppwriteDB {
     constructor() {
-        // PHP API endpoints (absolute paths — work from any page depth)
-        this.apiBase   = '/api/products.php';
-        this.uploadUrl = '/api/upload.php';
+        // Resolve project base path from the loaded script URL so this works
+        // both when deployed at domain root and inside a sub-folder.
+        const scriptSrc = document.currentScript?.src
+            || [...document.getElementsByTagName('script')]
+                .map((script) => script.src)
+                .find((src) => src.includes('/js/db.js'))
+            || '';
+        const basePath = scriptSrc
+            ? new URL('../', scriptSrc).pathname.replace(/\/$/, '')
+            : '';
+
+        // PHP API endpoints (absolute-to-project paths — work from any page depth)
+        this.apiBase   = `${basePath}/api/products.php`;
+        this.uploadUrl = `${basePath}/api/upload.php`;
 
         // ── Cache configuration ─────────────────────────────────────
         this.cacheConfig = {
